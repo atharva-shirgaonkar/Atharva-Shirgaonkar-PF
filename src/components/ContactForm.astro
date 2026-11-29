@@ -35,7 +35,7 @@ const accessKey = import.meta.env.PUBLIC_FORM_KEY ?? '';
     <span class="field-error" id="message-error" hidden></span>
   </div>
 
-  <div class="honeypot" aria-hidden="true">
+  <div class="honeypot" aria-hidden="true" hidden>
     <label for="contact-botcheck">Leave this field empty</label>
     <input id="contact-botcheck" type="checkbox" name="botcheck" value="1" tabindex="-1" autocomplete="off" />
   </div>
@@ -90,7 +90,7 @@ const accessKey = import.meta.env.PUBLIC_FORM_KEY ?? '';
         const length = input.value.trim().length;
         if (!length) return 'Enter a message.';
         if (length < 20) return 'Use at least 20 characters.';
-        if (length > 2000) return 'Keep the message to 2,000 characters or fewer.';
+        if (input.value.length > 2000) return 'Keep the message to 2,000 characters or fewer.';
       }
       return '';
     };
