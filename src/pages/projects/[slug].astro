@@ -14,7 +14,7 @@ const description = project.data.summary;
     <h1>{project.data.title}</h1><p class="lead">{description}</p>
     <div class="tags">{project.data.stack.map((tag)=><span>{tag}</span>)}</div>
     <div class="prose"><Content /></div>
-    <section class="case-links"><h2>Links</h2>{project.data.repo && <a href={project.data.repo}>Repository</a>}{project.data.demo && <a href={project.data.demo}>Demo</a>}{!project.data.demo && <span>Demo: TODO: add demo URL</span>}</section>
+    <section class="case-links"><h2>Links</h2>{project.data.repo ? <a href={project.data.repo}>Repository</a> : <span>Repository: TODO: add repo URL</span>}{project.data.demo ? <a href={project.data.demo}>Demo</a> : <span>Demo: TODO: add demo URL</span>}</section>
   </article>
 </Base>
 <style>
