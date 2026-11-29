@@ -1,6 +1,5 @@
 ---
 title: QueryShield
-slug: queryshield
 summary: An LLM gateway that adds identity, budgets, caching, resilience, and per-call cost visibility around provider requests.
 stack: [FastAPI, PostgreSQL, Redis, async SQLAlchemy, Docker, OpenAI API]
 order: 1
