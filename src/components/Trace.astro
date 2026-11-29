@@ -42,7 +42,7 @@
       { hit:true, model:'gpt-4o-mini', tokens:'842 in / 216 out', latency:'184 ms', cost:'$0.0000 · provider skipped' },
       { hit:false, model:'gpt-4o-mini', tokens:'1,204 in / 388 out', latency:'1,482 ms', cost:'$0.0007' },
     ];
-    let index = 0, paused = reduce, timer;
+    let index = 0, paused = reduce, timer, hovering = false, focusWithin = false, manualPaused = false;
     const draw = (sample) => {
       nodes.forEach(n => n.classList.remove('is-active','is-hit'));
       const sequence = sample.hit ? ['auth','budget','cache','log'] : ['auth','budget','cache','breaker','provider','log'];
@@ -61,10 +61,11 @@
     draw(samples[0]);
     if (!reduce) timer=setTimeout(tick,6000);
     const stop=()=>{paused=true;clearTimeout(timer);root.querySelectorAll('.packet,.cache-packet').forEach(el=>el.getAnimations().forEach(animation=>animation.pause()));toggle.textContent='Resume trace';toggle.setAttribute('aria-pressed','true');};
-    const start=()=>{if(reduce)return;paused=false;toggle.textContent='Pause trace';toggle.setAttribute('aria-pressed','false');tick();};
-    toggle.addEventListener('click',()=>paused?start():stop());
-    root.addEventListener('mouseenter',stop); root.addEventListener('mouseleave',()=>{if(!reduce)start();});
-    root.addEventListener('focusin',stop); root.addEventListener('focusout',()=>{if(!reduce)start();});
+    const start=()=>{if(reduce||!paused)return;paused=false;toggle.textContent='Pause trace';toggle.setAttribute('aria-pressed','false');tick();};
+    const resumeIfClear=()=>{if(!hovering&&!focusWithin&&!manualPaused)start();};
+    toggle.addEventListener('click',()=>{manualPaused=!manualPaused;if(manualPaused)stop();else start();});
+    root.addEventListener('mouseenter',()=>{hovering=true;stop();}); root.addEventListener('mouseleave',()=>{hovering=false;resumeIfClear();});
+    root.addEventListener('focusin',()=>{focusWithin=true;stop();}); root.addEventListener('focusout',event=>{if(!root.contains(event.relatedTarget)){focusWithin=false;resumeIfClear();}});
     if(reduce){toggle.disabled=true;toggle.textContent='Static trace · reduced motion';}
   }
 </script>
