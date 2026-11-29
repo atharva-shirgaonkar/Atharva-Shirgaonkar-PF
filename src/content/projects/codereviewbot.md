@@ -1,6 +1,5 @@
 ---
 title: CodeReviewBot
-slug: codereviewbot
 summary: A tool-calling pull request review agent with bounded steps, scoped tools, validated output, and an evaluation harness.
 stack: [Python, Pydantic, OpenAI, Ollama, GitHub Actions]
 order: 2
