@@ -1,7 +1,8 @@
 export const profile = {
   name: 'Atharva Shirgaonkar',
-  positioning: 'I build the backend systems around LLMs: gateways, retrieval pipelines, agents, and the evals that keep them honest.',
-  subline: 'Python backend developer, Pune. Open to AI / backend engineering roles.',
+  positioning: 'I build backend systems for LLM products.',
+  focus: 'Gateways, retrieval pipelines, and agents—with evaluations to keep them honest.',
+  subline: 'Python backend developer in Pune. Open to AI / backend engineering roles.',
   email: 'atharvashirgaonkar1@gmail.com',
   github: 'https://github.com/atharva-shirgaonkar',
   linkedin: 'https://linkedin.com/in/atharva-shirgaonkar',
