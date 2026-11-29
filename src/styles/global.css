@@ -42,6 +42,6 @@ main { min-height:65vh; }
 .section { padding-block:clamp(3.5rem,8vw,7rem); border-top:1px solid var(--line); }
 .button { display:inline-block; padding:.65rem .95rem; border:1px solid var(--ink); text-decoration:none; font-weight:600; }
 .button.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
-.site-footer { border-top:1px solid var(--line); padding:1.4rem 0; color:var(--muted); font-size:.9rem; }
+.site-footer { border-top:1px solid var(--line); padding:3.5rem 0 1.2rem; color:var(--muted); font-size:.92rem; background:var(--surface); }
 @media(max-width:520px) { .wrap { width:min(100% - 28px,1120px); } .nav { align-items:flex-start; padding-block:1rem; flex-direction:column; } .nav-links { font-size:.92rem; } }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }
