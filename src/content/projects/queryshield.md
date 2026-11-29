@@ -3,7 +3,6 @@ title: QueryShield
 slug: queryshield
 summary: An LLM gateway that adds identity, budgets, caching, resilience, and per-call cost visibility around provider requests.
 stack: [FastAPI, PostgreSQL, Redis, async SQLAlchemy, Docker, OpenAI API]
-repo: https://github.com/atharva-shirgaonkar
 order: 1
 ---
 
@@ -34,7 +33,3 @@ Client → JWT auth → Token budget → Semantic cache → Circuit breaker → 
 
 TODO: document a concrete failure or implementation lesson, then describe the next design change.
 
-## Links
-
-- [Repository](https://github.com/atharva-shirgaonkar)
-- Demo: TODO: add demo URL
