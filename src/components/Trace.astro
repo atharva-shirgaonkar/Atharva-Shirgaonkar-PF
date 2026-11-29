@@ -29,7 +29,7 @@
   .trace-layout{display:grid;grid-template-columns:.75fr 1.6fr;gap:2rem;align-items:start}.trace-copy p:not(.eyebrow){max-width:42ch}.trace-visual{min-width:0;border:1px solid var(--line);background:var(--surface)}.diagram-scroll{overflow-x:auto;padding:1rem}.trace-svg{display:block;min-width:700px;width:100%;height:auto;overflow:visible}.wire{fill:none;stroke:var(--line);stroke-width:2}.hit-wire{stroke:var(--amber);stroke-dasharray:5 5}.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.5}.node text{fill:var(--ink);font:600 13px 'IBM Plex Sans',sans-serif}.node .sub{fill:var(--muted);font:12px 'IBM Plex Mono',monospace}.node.is-active rect{stroke:var(--blue);stroke-width:3}.node.is-hit rect{stroke:var(--amber);stroke-width:3}.branch-label{fill:var(--amber);font:12px 'IBM Plex Mono',monospace}.packet,.cache-packet{fill:var(--blue)}.cache-packet{fill:var(--amber);display:none}.trace-log{border-top:1px solid var(--line);padding:.8rem 1rem}.log-heading{font:500 .75rem 'IBM Plex Mono',monospace;margin:0 0 .5rem}.log-heading span{color:var(--muted);margin-left:.5rem}.log-lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.15rem 1rem;font-size:.75rem}.log-lines p{margin:0}.trace-toggle{margin-top:1rem}@media(max-width:760px){.trace-layout{grid-template-columns:1fr}.trace-copy{max-width:65ch}}
 </style>
 <script>
-  const root = document.currentScript?.parentElement;
+  const root = document.querySelector('.trace-layout');
   if (root) {
     const svg = root.querySelector('.trace-svg');
     const nodes = [...root.querySelectorAll('.node')];
@@ -42,7 +42,7 @@
       { hit:true, model:'gpt-4o-mini', tokens:'842 in / 216 out', latency:'184 ms', cost:'$0.0000 · provider skipped' },
       { hit:false, model:'gpt-4o-mini', tokens:'1,204 in / 388 out', latency:'1,482 ms', cost:'$0.0007' },
     ];
-    let index = 0, paused = reduce, timer, running = false;
+    let index = 0, paused = reduce, timer;
     const draw = (sample) => {
       nodes.forEach(n => n.classList.remove('is-active','is-hit'));
       const sequence = sample.hit ? ['auth','budget','cache','log'] : ['auth','budget','cache','breaker','provider','log'];
@@ -52,15 +52,15 @@
       packet.style.display = sample.hit ? 'none' : '';
       cachePacket.style.display = sample.hit ? '' : 'none';
       if (!paused && svg.animate) {
-        running = true; packet.setAttribute('cx','30');
-        packet.animate([{transform:'translate(0px,0)'},{transform:'translate(685px,0)'}],{duration:sample.hit?2500:4200,easing:'linear'}).onfinish=()=>{running=false;};
+        packet.setAttribute('cx','30');
+        packet.animate([{transform:'translate(0px,0)'},{transform:'translate(685px,0)'}],{duration:sample.hit?2500:4200,easing:'linear'});
         if (sample.hit) cachePacket.animate([{transform:'translate(0px,0)'},{transform:'translate(685px,67px)'}],{duration:2600,easing:'linear'});
       }
     };
     const tick=()=>{if(!paused){index=(index+1)%samples.length;draw(samples[index]);}timer=setTimeout(tick,6000);};
     draw(samples[0]);
     if (!reduce) timer=setTimeout(tick,6000);
-    const stop=()=>{paused=true;clearTimeout(timer);toggle.textContent='Resume trace';toggle.setAttribute('aria-pressed','true');};
+    const stop=()=>{paused=true;clearTimeout(timer);root.querySelectorAll('.packet,.cache-packet').forEach(el=>el.getAnimations().forEach(animation=>animation.pause()));toggle.textContent='Resume trace';toggle.setAttribute('aria-pressed','true');};
     const start=()=>{if(reduce)return;paused=false;toggle.textContent='Pause trace';toggle.setAttribute('aria-pressed','false');tick();};
     toggle.addEventListener('click',()=>paused?start():stop());
     root.addEventListener('mouseenter',stop); root.addEventListener('mouseleave',()=>{if(!reduce)start();});
