@@ -3,7 +3,6 @@ title: CodeReviewBot
 slug: codereviewbot
 summary: A tool-calling pull request review agent with bounded steps, scoped tools, validated output, and an evaluation harness.
 stack: [Python, Pydantic, OpenAI, Ollama, GitHub Actions]
-repo: https://github.com/atharva-shirgaonkar
 order: 2
 ---
 
@@ -40,10 +39,5 @@ The harness reports precision, recall, F1, and noise, with an LLM judge as an ad
 ## What broke / what I'd change
 
 TODO: document a concrete failure or implementation lesson, then describe the next design change.
-
-## Links
-
-- [Repository](https://github.com/atharva-shirgaonkar)
-- Demo: TODO: add demo URL
 
 Built with AI assistance (Codex), directed through written briefs and reviewed by me.
