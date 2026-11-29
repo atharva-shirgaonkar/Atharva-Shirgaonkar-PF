@@ -1,0 +1,169 @@
+---
+const { email } = Astro.props;
+const accessKey = import.meta.env.PUBLIC_FORM_KEY ?? '';
+---
+<form
+  class="contact-form"
+  id="contact-form"
+  action="https://api.web3forms.com/submit"
+  method="POST"
+  data-access-key-configured={accessKey ? 'true' : 'false'}
+  data-fallback={email}
+>
+  <input type="hidden" name="access_key" value={accessKey} />
+
+  <div class="field">
+    <label for="contact-name">Name <span>(required)</span></label>
+    <input id="contact-name" name="name" type="text" autocomplete="name" required aria-describedby="name-error" />
+    <span class="field-error" id="name-error" hidden></span>
+  </div>
+
+  <div class="field">
+    <label for="contact-email">Email <span>(required)</span></label>
+    <input id="contact-email" name="email" type="email" autocomplete="email" required aria-describedby="email-error" />
+    <span class="field-error" id="email-error" hidden></span>
+  </div>
+
+  <div class="field">
+    <label for="contact-subject">Subject <span>(optional)</span></label>
+    <input id="contact-subject" name="subject" type="text" value="Portfolio message" />
+  </div>
+
+  <div class="field">
+    <label for="contact-message">Message <span>(required, 20–2,000 characters)</span></label>
+    <textarea id="contact-message" name="message" rows="7" minlength="20" maxlength="2000" required aria-describedby="message-error"></textarea>
+    <span class="field-error" id="message-error" hidden></span>
+  </div>
+
+  <div class="honeypot" aria-hidden="true">
+    <label for="contact-botcheck">Leave this field empty</label>
+    <input id="contact-botcheck" type="checkbox" name="botcheck" value="1" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <button class="button primary submit-button" type="submit">Send message</button>
+  <p class="privacy-note">Your message goes to my email only. I don't add you to any list.</p>
+  <div class="form-status" id="contact-status" role="status" aria-live="polite" aria-atomic="true"></div>
+</form>
+
+<style>
+  .contact-form{width:min(100%,560px);display:grid;gap:1.1rem;margin-top:2rem}
+  .field{display:grid;gap:.35rem}
+  .field label{font-weight:600}
+  .field label span{font-size:.86rem;font-weight:400;color:var(--muted)}
+  .field input,.field textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:0;background:var(--surface);color:var(--ink);padding:.7rem .8rem;font:inherit}
+  .field textarea{min-height:160px;resize:vertical}
+  .field input:focus-visible,.field textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .field [aria-invalid="true"]{border-color:#b42318}
+  .field-error{color:#b42318;font-size:.9rem;font-weight:500}
+  @media(prefers-color-scheme:dark){.field-error{color:#ff9b91}}
+  .submit-button{min-height:48px;justify-self:start;min-width:150px;cursor:pointer}
+  .submit-button:disabled{cursor:wait;opacity:.72}
+  .privacy-note{margin:0;color:var(--muted);font-size:.9rem}
+  .form-status{min-height:1.5rem;font-weight:500}
+  .honeypot{display:none!important}
+  @media(max-width:600px){.contact-form{width:100%}.submit-button{width:100%}}
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#contact-form');
+  const status = document.querySelector<HTMLElement>('#contact-status');
+  const submitButton = form?.querySelector<HTMLButtonElement>('.submit-button');
+
+  if (form && status && submitButton) {
+    // Keep native validation when scripts are unavailable; use inline messages when they work.
+    form.noValidate = true;
+    const fields = [
+      { input: form.elements.namedItem('name') as HTMLInputElement, error: document.querySelector<HTMLElement>('#name-error') },
+      { input: form.elements.namedItem('email') as HTMLInputElement, error: document.querySelector<HTMLElement>('#email-error') },
+      { input: form.elements.namedItem('message') as HTMLTextAreaElement, error: document.querySelector<HTMLElement>('#message-error') },
+    ];
+    const fallbackEmail = form.dataset.fallback ?? '';
+    let sending = false;
+
+    const messageFor = (input: HTMLInputElement | HTMLTextAreaElement) => {
+      if (input.name === 'name' && !input.value.trim()) return 'Enter your name.';
+      if (input.name === 'email') {
+        if (!input.value.trim()) return 'Enter your email address.';
+        if (!input.validity.valid) return 'Enter a valid email address.';
+      }
+      if (input.name === 'message') {
+        const length = input.value.trim().length;
+        if (!length) return 'Enter a message.';
+        if (length < 20) return 'Use at least 20 characters.';
+        if (length > 2000) return 'Keep the message to 2,000 characters or fewer.';
+      }
+      return '';
+    };
+    const validate = () => {
+      let firstInvalid: HTMLInputElement | HTMLTextAreaElement | undefined;
+      for (const field of fields) {
+        if (!field.error) continue;
+        const message = messageFor(field.input);
+        field.error.textContent = message;
+        field.error.hidden = !message;
+        field.input.setAttribute('aria-invalid', String(Boolean(message)));
+        if (message && !firstInvalid) firstInvalid = field.input;
+      }
+      if (firstInvalid) firstInvalid.focus();
+      return !firstInvalid;
+    };
+    const clearStatus = () => { status.replaceChildren(); };
+    const showFailure = (reason: string) => {
+      status.replaceChildren(document.createTextNode(`Couldn't send ${reason}. Please email me directly at `));
+      const link = document.createElement('a');
+      link.href = `mailto:${fallbackEmail}`;
+      link.textContent = 'this address';
+      status.append(link, document.createTextNode('.'));
+    };
+
+    for (const { input } of fields) input.addEventListener('input', () => {
+      const field = fields.find((item) => item.input === input);
+      if (!field?.error) return;
+      const message = messageFor(input);
+      field.error.textContent = message;
+      field.error.hidden = !message;
+      input.setAttribute('aria-invalid', String(Boolean(message)));
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (sending || !validate()) return;
+      clearStatus();
+
+      const botcheck = form.elements.namedItem('botcheck') as HTMLInputElement;
+      if (botcheck.checked) {
+        status.textContent = "Thanks, your message was sent. I'll reply within a few days.";
+        form.reset();
+        return;
+      }
+      if (form.dataset.accessKeyConfigured !== 'true') {
+        showFailure('because the form service is not configured yet');
+        return;
+      }
+
+      sending = true;
+      submitButton.disabled = true;
+      form.setAttribute('aria-busy', 'true');
+      submitButton.textContent = 'Sending…';
+      status.textContent = 'Sending your message…';
+
+      const data = new FormData(form);
+      if (!String(data.get('subject') ?? '').trim()) data.set('subject', 'Portfolio message');
+      try {
+        const response = await fetch(form.action, { method: 'POST', body: data });
+        const result = await response.json();
+        if (!response.ok || result.success !== true) throw new Error(result.message || `the service returned status ${response.status}`);
+        status.textContent = "Thanks, your message was sent. I'll reply within a few days.";
+        form.reset();
+      } catch (error) {
+        const reason = error instanceof Error && error.message ? `because ${error.message}` : 'because of a network error';
+        showFailure(reason);
+      } finally {
+        sending = false;
+        submitButton.disabled = false;
+        submitButton.textContent = 'Send message';
+        form.removeAttribute('aria-busy');
+      }
+    });
+  }
+</script>
