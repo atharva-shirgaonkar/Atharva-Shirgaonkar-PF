@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { profile } from '../data/home';
 const { title = 'Atharva Shirgaonkar | AI Systems & Backend Engineer', description = 'Python backend developer in Pune building gateways, retrieval pipelines, agents, and evaluation systems.', canonical = Astro.url.pathname } = Astro.props;
 const url = new URL(canonical, Astro.site);
+const year = new Date().getFullYear();
 ---
 <!doctype html>
 <html lang="en">
