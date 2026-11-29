@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const projects = await getCollection('projects');
+export function getStaticPaths() { return projects.map((project) => ({ params: { slug: project.data.slug }, props: { project } })); }
+const { project } = Astro.props;
+const { Content } = await project.render();
+const description = project.data.summary;
+---
+<Base title={`${project.data.title} | Atharva Shirgaonkar`} description={description}>
+  <article class="wrap case-study">
+    <a href="/#projects">← All projects</a>
+    <p class="eyebrow">CASE STUDY{project.data.status ? ` · ${project.data.status.toUpperCase()}` : ''}</p>
+    <h1>{project.data.title}</h1><p class="lead">{description}</p>
+    <div class="tags">{project.data.stack.map((tag)=><span>{tag}</span>)}</div>
+    <div class="prose"><Content /></div>
+    <section class="case-links"><h2>Links</h2>{project.data.repo && <a href={project.data.repo}>Repository</a>}{project.data.demo && <a href={project.data.demo}>Demo</a>}{!project.data.demo && <span>Demo: TODO: add demo URL</span>}</section>
+  </article>
+</Base>
+<style>
+ .case-study{padding-block:3rem 6rem;max-width:860px}.case-study>h1{margin-top:.25rem}.lead{font-size:1.2rem;color:var(--muted)}.tags{display:flex;gap:.4rem;flex-wrap:wrap;margin:1.5rem 0 3rem}.tags span{border:1px solid var(--line);padding:.2rem .55rem;font-size:.82rem}.prose{max-width:72ch}.prose h2{font-size:1.7rem;margin:2.8rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.45rem}.prose p,.prose li{line-height:1.75}.prose ul{padding-left:1.25rem}.prose pre{overflow:auto;background:var(--surface);border:1px solid var(--line);padding:1rem;font: .84rem/1.8 'IBM Plex Mono',monospace}.prose blockquote{border-left:3px solid var(--amber);padding:.1rem 1rem;color:var(--muted);margin:1rem 0}.case-links{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}.case-links h2{font-size:1.4rem;width:100%;margin:0}
+</style>
