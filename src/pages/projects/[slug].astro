@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 const projects = await getCollection('projects');
-export function getStaticPaths() { return projects.map((project) => ({ params: { slug: project.data.slug }, props: { project } })); }
+export function getStaticPaths() { return projects.map((project) => ({ params: { slug: project.id }, props: { project } })); }
 const { project } = Astro.props;
 const { Content } = await project.render();
 const description = project.data.summary;
