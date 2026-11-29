@@ -1,0 +1,23 @@
+---
+import '../styles/global.css';
+const { title = 'Atharva Shirgaonkar | AI Systems & Backend Engineer', description = 'Python backend developer in Pune building gateways, retrieval pipelines, agents, and evaluation systems.', canonical = Astro.url.pathname } = Astro.props;
+const url = new URL(canonical, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" /><meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content={url} />
+    <meta name="twitter:card" content="summary" /><meta name="twitter:title" content={title} /><meta name="twitter:description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header class="site-header"><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="/">AS / Systems</a><div class="nav-links"><a href="/#projects">Projects</a><a href="/writing">Writing</a><a href="/#experience">Experience</a><a href="/#contact">Contact</a></div></nav></header>
+    <main><slot /></main>
+    <footer class="site-footer"><div class="wrap">Atharva Shirgaonkar · Pune, India</div></footer>
+  </body>
+</html>
