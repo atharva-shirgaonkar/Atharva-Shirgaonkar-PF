@@ -27,5 +27,5 @@ links.
 
 - Case studies live in `src/content/projects/`.
 - Home profile, experience, skills, and education live in `src/data/home.ts`.
-- Use `src/content/writing/_template.md` to draft future posts.
+- Use `src/content/writing-template.md` to draft future posts.
 - Add the supplied resume as `public/resume.pdf`.
