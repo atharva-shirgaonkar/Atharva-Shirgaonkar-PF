@@ -29,3 +29,12 @@ links.
 - Home profile, experience, skills, and education live in `src/data/home.ts`.
 - Use `src/content/writing-template.md` to draft future posts.
 - Add the supplied resume as `public/resume.pdf`.
+
+## Contact form
+
+The home page form submits directly to Web3Forms. Create a `.env` file with
+`PUBLIC_FORM_KEY=your_access_key` for local development, or add
+`PUBLIC_FORM_KEY` to the environment variables for the static site build in
+your deployment provider. `.env` is ignored by Git; `.env.example` documents
+the variable without containing a key. The key is injected into the generated
+client-side form because Web3Forms accepts browser submissions.
