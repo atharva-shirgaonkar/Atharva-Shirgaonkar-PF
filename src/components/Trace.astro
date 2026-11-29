@@ -1,0 +1,70 @@
+<section class="trace-layout" aria-labelledby="trace-heading">
+  <div class="trace-copy">
+    <p class="eyebrow">SYSTEM WALKTHROUGH · SAMPLE DATA</p>
+    <h2 id="trace-heading">One request, six controls.</h2>
+    <p>QueryShield checks identity and budget before deciding whether a provider call is needed. The trace below uses illustrative sample data.</p>
+    <button class="button trace-toggle" type="button" aria-pressed="false">Pause trace</button>
+  </div>
+  <div class="trace-visual">
+    <div class="diagram-scroll">
+      <svg class="trace-svg" viewBox="0 0 760 172" role="img" aria-label="QueryShield request flow through JWT authentication, token budget, semantic cache, circuit breaker, LLM provider, and PostgreSQL cost log. Cache hits bypass the provider.">
+        <path class="wire" d="M30 76H720"/><path class="wire hit-wire" d="M350 76V143H720"/>
+        <g class="node" data-node="auth" transform="translate(10 45)"><rect width="105" height="62"/><text x="52" y="27" text-anchor="middle">Auth</text><text class="sub" x="52" y="46" text-anchor="middle">JWT</text></g>
+        <g class="node" data-node="budget" transform="translate(135 45)"><rect width="105" height="62"/><text x="52" y="27" text-anchor="middle">Token</text><text class="sub" x="52" y="46" text-anchor="middle">budget</text></g>
+        <g class="node" data-node="cache" transform="translate(260 45)"><rect width="105" height="62"/><text x="52" y="27" text-anchor="middle">Semantic</text><text class="sub" x="52" y="46" text-anchor="middle">cache</text></g>
+        <g class="node" data-node="breaker" transform="translate(385 45)"><rect width="105" height="62"/><text x="52" y="27" text-anchor="middle">Circuit</text><text class="sub" x="52" y="46" text-anchor="middle">breaker</text></g>
+        <g class="node" data-node="provider" transform="translate(510 45)"><rect width="105" height="62"/><text x="52" y="27" text-anchor="middle">LLM</text><text class="sub" x="52" y="46" text-anchor="middle">provider</text></g>
+        <g class="node" data-node="log" transform="translate(635 45)"><rect width="105" height="62"/><text x="52" y="27" text-anchor="middle">Cost log</text><text class="sub" x="52" y="46" text-anchor="middle">Postgres</text></g>
+        <text class="branch-label" x="370" y="137">cache hit · provider skipped</text>
+        <circle class="packet" r="6" cx="30" cy="76"/><circle class="cache-packet" r="6" cx="30" cy="76"/>
+      </svg>
+    </div>
+    <aside class="trace-log" aria-label="Sample request trace log" aria-live="polite">
+      <p class="log-heading">TRACE OUTPUT <span>sample data</span></p>
+      <div class="log-lines mono"><p>GET /v1/chat/completions</p><p>model: gpt-4o-mini</p><p>tokens: 842 in / 216 out</p><p>latency: 184 ms · cache: HIT</p><p>cost: $0.0000 · provider skipped</p></div>
+    </aside>
+  </div>
+</section>
+<style>
+  .trace-layout{display:grid;grid-template-columns:.75fr 1.6fr;gap:2rem;align-items:start}.trace-copy p:not(.eyebrow){max-width:42ch}.trace-visual{min-width:0;border:1px solid var(--line);background:var(--surface)}.diagram-scroll{overflow-x:auto;padding:1rem}.trace-svg{display:block;min-width:700px;width:100%;height:auto;overflow:visible}.wire{fill:none;stroke:var(--line);stroke-width:2}.hit-wire{stroke:var(--amber);stroke-dasharray:5 5}.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.5}.node text{fill:var(--ink);font:600 13px 'IBM Plex Sans',sans-serif}.node .sub{fill:var(--muted);font:12px 'IBM Plex Mono',monospace}.node.is-active rect{stroke:var(--blue);stroke-width:3}.node.is-hit rect{stroke:var(--amber);stroke-width:3}.branch-label{fill:var(--amber);font:12px 'IBM Plex Mono',monospace}.packet,.cache-packet{fill:var(--blue)}.cache-packet{fill:var(--amber);display:none}.trace-log{border-top:1px solid var(--line);padding:.8rem 1rem}.log-heading{font:500 .75rem 'IBM Plex Mono',monospace;margin:0 0 .5rem}.log-heading span{color:var(--muted);margin-left:.5rem}.log-lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.15rem 1rem;font-size:.75rem}.log-lines p{margin:0}.trace-toggle{margin-top:1rem}@media(max-width:760px){.trace-layout{grid-template-columns:1fr}.trace-copy{max-width:65ch}}
+</style>
+<script>
+  const root = document.currentScript?.parentElement;
+  if (root) {
+    const svg = root.querySelector('.trace-svg');
+    const nodes = [...root.querySelectorAll('.node')];
+    const packet = root.querySelector('.packet');
+    const cachePacket = root.querySelector('.cache-packet');
+    const toggle = root.querySelector('.trace-toggle');
+    const logs = root.querySelector('.log-lines');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const samples = [
+      { hit:true, model:'gpt-4o-mini', tokens:'842 in / 216 out', latency:'184 ms', cost:'$0.0000 · provider skipped' },
+      { hit:false, model:'gpt-4o-mini', tokens:'1,204 in / 388 out', latency:'1,482 ms', cost:'$0.0007' },
+    ];
+    let index = 0, paused = reduce, timer, running = false;
+    const draw = (sample) => {
+      nodes.forEach(n => n.classList.remove('is-active','is-hit'));
+      const sequence = sample.hit ? ['auth','budget','cache','log'] : ['auth','budget','cache','breaker','provider','log'];
+      sequence.forEach(id => root.querySelector(`[data-node="${id}"]`)?.classList.add(sample.hit && id === 'cache' ? 'is-hit' : 'is-active'));
+      root.querySelector('[data-node="provider"]')?.classList.toggle('is-active',!sample.hit);
+      logs.innerHTML = `<p>GET /v1/chat/completions</p><p>model: ${sample.model}</p><p>tokens: ${sample.tokens}</p><p>latency: ${sample.latency} · cache: ${sample.hit?'HIT':'MISS'}</p><p>cost: ${sample.cost}</p>`;
+      packet.style.display = sample.hit ? 'none' : '';
+      cachePacket.style.display = sample.hit ? '' : 'none';
+      if (!paused && svg.animate) {
+        running = true; packet.setAttribute('cx','30');
+        packet.animate([{transform:'translate(0px,0)'},{transform:'translate(685px,0)'}],{duration:sample.hit?2500:4200,easing:'linear'}).onfinish=()=>{running=false;};
+        if (sample.hit) cachePacket.animate([{transform:'translate(0px,0)'},{transform:'translate(685px,67px)'}],{duration:2600,easing:'linear'});
+      }
+    };
+    const tick=()=>{if(!paused){index=(index+1)%samples.length;draw(samples[index]);}timer=setTimeout(tick,6000);};
+    draw(samples[0]);
+    if (!reduce) timer=setTimeout(tick,6000);
+    const stop=()=>{paused=true;clearTimeout(timer);toggle.textContent='Resume trace';toggle.setAttribute('aria-pressed','true');};
+    const start=()=>{if(reduce)return;paused=false;toggle.textContent='Pause trace';toggle.setAttribute('aria-pressed','false');tick();};
+    toggle.addEventListener('click',()=>paused?start():stop());
+    root.addEventListener('mouseenter',stop); root.addEventListener('mouseleave',()=>{if(!reduce)start();});
+    root.addEventListener('focusin',stop); root.addEventListener('focusout',()=>{if(!reduce)start();});
+    if(reduce){toggle.disabled=true;toggle.textContent='Static trace · reduced motion';}
+  }
+</script>
