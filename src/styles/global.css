@@ -47,5 +47,6 @@ main { min-height:65vh; }
 .footer-brand { display:inline-block; color:var(--ink); font:700 1.45rem 'Bricolage Grotesque',sans-serif; text-decoration:none; }
 .footer-brand span { color:var(--blue); }
 .footer-summary { max-width:38ch; margin:.9rem 0 1.25rem; color:var(--ink); font-size:1.05rem; }
+.footer-location { display:flex; align-items:center; gap:.55rem; margin:0; font: .78rem 'IBM Plex Mono',monospace; }
 @media(max-width:520px) { .wrap { width:min(100% - 28px,1120px); } .nav { align-items:flex-start; padding-block:1rem; flex-direction:column; } .nav-links { font-size:.92rem; } }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }
