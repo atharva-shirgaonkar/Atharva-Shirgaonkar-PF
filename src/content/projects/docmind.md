@@ -1,6 +1,5 @@
 ---
 title: DocMind
-slug: docmind
 summary: A multi-tenant retrieval-augmented Q&A system that answers questions over uploaded documents with citations.
 stack: [FastAPI, Celery, Redis, pgvector, text-embedding-3-small, Alembic, Docker Compose]
 status: In development
